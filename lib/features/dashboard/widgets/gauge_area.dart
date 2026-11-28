@@ -51,7 +51,7 @@ Widget buildGaugeArea(
     final trip = ref.watch(tripProvider);
     final batteryVoltage = runtimeBatteryVoltage;
 
-    return BigNumbersDashboard(
+    final bigNumbers = BigNumbersDashboard(
       temperature: connected ? temperature : null,
       voltageDifference: batteryVoltage,
       speed: trip.hasFix ? trip.speedKmh : null,
@@ -65,6 +65,9 @@ Widget buildGaugeArea(
       speedUnit: l.kmh,
       distanceUnit: l.km,
     );
+
+    // Reset-trip button must stay reachable in this style too.
+    return _withTripReset(bigNumbers, compact: compact);
   }
 
   // Never render a disconnected device as a synthetic zero. The two phone
@@ -91,7 +94,7 @@ Widget buildGaugeArea(
       onTemperatureTap: () => onOpenHud('temp'),
     );
 
-    return switch (style) {
+    final feminine = switch (style) {
       'rose' => RoseDashboardStyle(
         temperatureLabel: common.temperatureLabel,
         voltageLabel: common.voltageLabel,
@@ -128,6 +131,9 @@ Widget buildGaugeArea(
         hasFix: common.hasFix,
       ),
     };
+
+    // Reset-trip button must stay reachable in these styles too.
+    return _withTripReset(feminine, compact: compact);
   }
 
   final temperatureGauge = _buildTemperatureGauge(
@@ -158,6 +164,20 @@ Widget buildGaugeArea(
         ),
       const SizedBox(height: AppSpacing.md),
       TripCards(showControls: !compact),
+    ],
+  );
+}
+
+/// Adds the shared reset-trip control under a style that draws its own
+/// speed/distance cards. Fullscreen (compact) keeps omitting it, as before.
+Widget _withTripReset(Widget dashboard, {required bool compact}) {
+  if (compact) return dashboard;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      dashboard,
+      const SizedBox(height: AppSpacing.md),
+      const TripResetControls(),
     ],
   );
 }

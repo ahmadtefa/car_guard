@@ -55,27 +55,46 @@ class TripCards extends ConsumerWidget {
 
         if (showControls) ...[
           const SizedBox(height: AppSpacing.md),
-
-          SecondaryButton(
-            onPressed: trip.distanceKm > 0
-                ? () => _confirmReset(context, ref, trip.distanceKm)
-                : null,
-            child: Text(l.resetTrip),
-          ),
-
-          // Friendly heads-up instead of silently dead cards.
-          if (trip.denied || !trip.available)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Text(
-                trip.denied ? l.locationDenied : l.gpsOff,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.warning,
-                    ),
-              ),
-            ),
+          const TripResetControls(),
         ],
+      ],
+    );
+  }
+}
+
+/// Reset-trip button plus the GPS status hint. Shared by every dashboard
+/// style (classic gauges, Big Numbers, Rose, Lavender, Flamingo) so the reset
+/// action never disappears when the style changes. Behaviour is unchanged:
+/// disabled while the trip distance is zero, asks for confirmation first.
+class TripResetControls extends ConsumerWidget {
+  const TripResetControls({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final trip = ref.watch(tripProvider);
+    final l = ref.watch(l10nProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SecondaryButton(
+          onPressed: trip.distanceKm > 0
+              ? () => _confirmReset(context, ref, trip.distanceKm)
+              : null,
+          child: Text(l.resetTrip),
+        ),
+        // Friendly heads-up instead of silently dead cards.
+        if (trip.denied || !trip.available)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Text(
+              trip.denied ? l.locationDenied : l.gpsOff,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.warning,
+                  ),
+            ),
+          ),
       ],
     );
   }
@@ -132,8 +151,30 @@ class _TripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = Theme.of(context).colorScheme.surface;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: color.withValues(alpha: isDark ? 0.28 : 0.22),
+          width: 1.2,
+        ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(
+              color.withValues(alpha: isDark ? 0.12 : 0.08),
+              surface,
+            ),
+            Color.alphaBlend(
+              color.withValues(alpha: isDark ? 0.04 : 0.02),
+              surface,
+            ),
+          ],
+        ),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
