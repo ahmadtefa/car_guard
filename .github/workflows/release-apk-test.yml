@@ -2,7 +2,9 @@ name: Test APK (arm64)
 
 on:
   push:
-    branches: ['instinct/carguard-reset-button-trip-cards']
+    branches:
+      - main
+      - instinct/carguard-reset-button-trip-cards
   workflow_dispatch:
 
 jobs:
@@ -29,7 +31,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: car_guard-arm64-release-test-apk
+          name: car_guard-arm64-release-test-apk-${{ github.sha }}
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error
           retention-days: 7

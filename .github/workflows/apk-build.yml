@@ -24,14 +24,21 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          # Pinned so a new Flutter stable cannot turn this job red on its own
+          # (3.47 deprecated package:flutter/material.dart for every file).
+          # Bump it together with the code, like release-apk-test.yml.
+          flutter-version: '3.44.9'
           channel: stable
           cache: true
 
       - name: Install dependencies
         run: flutter pub get
 
+      # Errors and warnings fail the build; infos (deprecation notices, style
+      # hints) are printed but do not. Warnings stay fatal on purpose so real
+      # problems are still caught.
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --fatal-warnings --no-fatal-infos
 
       - name: Test
         run: flutter test
