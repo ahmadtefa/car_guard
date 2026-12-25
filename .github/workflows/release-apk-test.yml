@@ -5,6 +5,8 @@ on:
     branches:
       - main
       - instinct/carguard-reset-button-trip-cards
+      # Feature branches that need an installable test APK without merging.
+      - instinct/first-run-permissions
   workflow_dispatch:
 
 jobs:
