@@ -731,6 +731,57 @@ class AppL10n {
       isAr ? 'تعذر حفظ الترخيص على الجهاز — حاول مجدداً.' : 'Could not save the license on the device — try again.';
   String get failureUnknown =>
       isAr ? 'فشل التفعيل — جرّب كوداً آخر أو تواصل مع الدعم.' : 'Activation failed — try another code or contact support.';
+
+  // ---------- Permissions setup ----------
+  String get permissionsTitle => isAr ? 'أذونات التطبيق' : 'App permissions';
+  String get permissionsIntroLead => isAr
+      ? 'قبل ما نبدأ، التطبيق محتاج تلات أذونات عشان يشتغل صح.'
+      : 'Before we start, the app needs three permissions to work properly.';
+  String get permissionsIntroBody => isAr
+      ? 'كل إذن ليه سبب واضح تحت. تقدر تسمح بيهم دلوقتي، أو تتخطى وتظبطهم بعدين من الإعدادات.'
+      : 'Each one has a clear reason below. Allow them now, or skip and set them up later from Settings.';
+  String get permissionLocationTitle => isAr ? 'الموقع (GPS)' : 'Location (GPS)';
+  String get permissionLocationWhy => isAr
+      ? 'السرعة والمسافة بتتحسب من الـ GPS — من غير الإذن عداد الرحلة مش هيشتغل.'
+      : 'Speed and trip distance come from the GPS — without it the trip stays off.';
+  String get permissionNotificationsTitle =>
+      isAr ? 'الإشعارات' : 'Notifications';
+  String get permissionNotificationsWhy => isAr
+      ? 'عشان ننبهك أول ما الحرارة أو الجهد يعدّوا الحد.'
+      : 'So we can alert you the moment the temperature or voltage crosses a limit.';
+  String get permissionBatteryTitle => isAr
+      ? 'إلغاء تحسين البطارية'
+      : 'Battery optimisation exemption';
+  String get permissionBatteryWhy => isAr
+      ? 'لو تحسين البطارية شغال، النظام بيقفل المراقبة في الخلفية والرحلة بتقطع.'
+      : 'With battery optimisation on, Android kills background monitoring and the trip stops.';
+  String get permissionGranted => isAr ? 'مفعّل' : 'Granted';
+  String get permissionDenied => isAr ? 'غير مفعّل' : 'Not granted';
+  String get permissionPermanentlyDenied => isAr ? 'مرفوض' : 'Blocked';
+  String get permissionNotApplicable => isAr
+      ? 'مش مطلوب على الإصدار ده'
+      : 'Not needed on this Android version';
+  String get permissionGrant => isAr ? 'السماح' : 'Allow';
+  String get permissionOpenSettings => isAr ? 'فتح الإعدادات' : 'Open settings';
+  String get permissionBlockedHint => isAr
+      ? 'لو مظهرش طلب السماح، افتح إعدادات التطبيق وفعّلها من هناك.'
+      : 'If no prompt appeared, enable it from the app settings page.';
+  String get permissionSkipForNow => isAr ? 'تخطي دلوقتي' : 'Skip for now';
+  String get permissionContinue => isAr ? 'متابعة' : 'Continue';
+  String get permissionFinish => isAr ? 'تمام، يلا نبدأ' : "Done, let's start";
+  String get permissionClose => isAr ? 'رجوع' : 'Back';
+  String get permissionLoadFailed => isAr
+      ? 'تعذر قراءة حالة الأذونات — جرّب تقفل التطبيق وتفتحه تاني.'
+      : 'Could not read the permission state — try closing and reopening the app.';
+  String get permissionReviewTitle => isAr ? 'الأذونات' : 'Permissions';
+  String get permissionReviewInfo => isAr
+      ? 'الموقع والإشعارات وإلغاء تحسين البطارية — راجعهم في أي وقت.'
+      : 'Location, notifications and the battery exemption — review them any time.';
+  String permissionSummary(int done, int total) => isAr
+      ? 'مفعّل $done من $total'
+      : '$done of $total granted';
+  String get permissionFixLocation =>
+      isAr ? 'فعّل إذن الموقع' : 'Turn on location permission';
 }
 
 /// Exposes the current translations, rebuilt whenever the language changes.

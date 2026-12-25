@@ -6,6 +6,8 @@ import '../core/models/license_models.dart';
 import '../features/dashboard/pages/dashboard_page.dart';
 import '../features/license/providers/license_provider.dart';
 import '../features/license/widgets/license_status_banner.dart';
+import '../features/permissions/pages/permissions_setup_page.dart';
+import '../features/permissions/providers/permission_setup_provider.dart';
 import '../features/settings/providers/settings_provider.dart';
 
 /// Entry shell for the home route.
@@ -19,6 +21,14 @@ class HomeGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // First run only: explain the three permissions before anything else.
+    // The state stays null until storage answers, and the dashboard is shown
+    // meanwhile so startup is never blocked on it.
+    final introSeen = ref.watch(permissionsIntroProvider).value;
+    if (introSeen == false) {
+      return const PermissionsSetupPage(firstRun: true);
+    }
+
     final settings = ref.watch(settingsProvider).value;
     final demoEnabled = settings?.demoModeEnabled ?? false;
 

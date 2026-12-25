@@ -7,6 +7,8 @@ import 'package:car_guard/core/services/device_models.dart';
 import 'package:car_guard/core/services/device_repository.dart';
 import 'package:car_guard/features/dashboard/pages/dashboard_page.dart';
 import 'package:car_guard/features/license/pages/license_page.dart' as license_page;
+import 'package:car_guard/features/permissions/pages/permissions_setup_page.dart';
+import 'package:car_guard/features/permissions/providers/permission_setup_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,19 +63,38 @@ class _FakeRepo implements DeviceRepository {
   Future<void> reconnect() async {}
 }
 
+/// The permissions intro already seen: these tests cover the license shell,
+/// not onboarding. The intro itself is tested below and in its own suite.
+class _SeenIntroNotifier extends PermissionsIntroNotifier {
+  @override
+  Future<bool> build() async => true;
+}
+
+/// A fresh install: the permissions intro was never shown.
+class _FirstRunIntroNotifier extends PermissionsIntroNotifier {
+  @override
+  Future<bool> build() async => false;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> pumpGate(
     WidgetTester tester,
-    LicenseStatusMessage? status,
-  ) async {
+    LicenseStatusMessage? status, {
+    bool permissionsIntroSeen = true,
+  }) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           deviceRepositoryProvider.overrideWithValue(
             _FakeRepo(statusMessage: status),
+          ),
+          permissionsIntroProvider.overrideWith(
+            permissionsIntroSeen
+                ? _SeenIntroNotifier.new
+                : _FirstRunIntroNotifier.new,
           ),
         ],
         child: const MaterialApp(home: HomeGate()),
@@ -123,5 +144,13 @@ void main() {
     expect(find.byType(DashboardPage), findsOneWidget);
     expect(find.text('No license'), findsNothing);
     expect(find.byType(license_page.LicensePage), findsNothing);
+  });
+
+  testWidgets('first run shows the permissions screen before the dashboard',
+      (tester) async {
+    await pumpGate(tester, locked, permissionsIntroSeen: false);
+
+    expect(find.byType(PermissionsSetupPage), findsOneWidget);
+    expect(find.byType(DashboardPage), findsNothing);
   });
 }

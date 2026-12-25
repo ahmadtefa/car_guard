@@ -16,6 +16,7 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/widgets/secondary_button.dart';
 import '../../../core/widgets/section_title.dart';
 import '../../license/providers/license_provider.dart';
+import '../../permissions/widgets/permissions_section.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/device_pairing_section.dart';
 import '../widgets/module_settings_section.dart';
@@ -526,6 +527,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     _save(settings.copyWith(connectionAlertsEnabled: value)),
               ),
             ],
+            const SizedBox(height: AppSpacing.xl),
+            const PermissionsSection(),
             const SizedBox(height: AppSpacing.xl),
             SectionTitle(
               title: l.isAr ? 'النسخ الاحتياطي للإعدادات' : 'Settings backup',

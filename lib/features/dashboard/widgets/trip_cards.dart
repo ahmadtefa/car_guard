@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
@@ -83,16 +84,26 @@ class TripResetControls extends ConsumerWidget {
               : null,
           child: Text(l.resetTrip),
         ),
-        // Friendly heads-up instead of silently dead cards.
+        // Friendly heads-up instead of silently dead cards: say the trip
+        // needs location, and offer the one tap that fixes it.
         if (trip.denied || !trip.available)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Text(
-              trip.denied ? l.locationDenied : l.gpsOff,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.warning,
+            child: Column(
+              children: [
+                Text(
+                  trip.denied ? l.locationDenied : l.gpsOff,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.warning,
+                      ),
+                ),
+                if (trip.denied)
+                  TextButton(
+                    onPressed: () => context.push('/permissions'),
+                    child: Text(l.permissionFixLocation),
                   ),
+              ],
             ),
           ),
       ],
