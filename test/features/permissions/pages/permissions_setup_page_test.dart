@@ -177,11 +177,14 @@ void main() {
             storageServiceProvider.overrideWithValue(FakeStorageService()),
             settingsProvider.overrideWith(_ArabicSettingsNotifier.new),
           ],
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: const MaterialApp(
-              home: PermissionsSetupPage(firstRun: true),
+          // MaterialApp installs its own Directionality, so RTL has to be
+          // applied through its builder to take effect.
+          child: MaterialApp(
+            builder: (context, child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child!,
             ),
+            home: const PermissionsSetupPage(firstRun: true),
           ),
         ),
       );

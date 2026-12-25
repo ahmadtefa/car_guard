@@ -44,6 +44,10 @@ class PrimaryButton extends StatelessWidget {
           ),
           minimumSize: Size(0, height),
           backgroundColor: backgroundColor ?? AppColors.primary,
+          // Without an explicit foreground the Material 3 default resolves to
+          // a label the same colour as this button's fill, which painted the
+          // text invisibly. Keep the dark-on-cyan house style instead.
+          foregroundColor: AppColors.backgroundDark,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.medium),
         ),
         child: child,
