@@ -202,6 +202,21 @@ class Esp8266Repository implements DeviceRepository {
   static const String pairingSsidKey = 'wifi_direct_pairing_ssid';
   static const String pairingPassKey = 'wifi_direct_pairing_password';
 
+  /// The module access point's factory name, exactly as the ESP8266 firmware
+  /// broadcasts it. The firmware spells it "CarGaurd" (letters swapped) in
+  /// `firmware/car_guard/car_guard.ino`, and Android matches the SSID
+  /// literally, so the app has to send that spelling, not "CarGuard".
+  static const String defaultApSsid = 'CarGaurd';
+
+  /// Accepts the two spellings of the module access point that people
+  /// actually type: the firmware's "CarGaurd" and the app's own "CarGuard".
+  /// Any other network name is only trimmed.
+  static String normalizeApSsid(String raw) {
+    final ssid = raw.trim();
+    if (ssid.toLowerCase() == 'carguard') return defaultApSsid;
+    return ssid;
+  }
+
   /// Last address discovered by mDNS for car_guard.local — reused by the
   /// Android Auto screen and the background monitor when the saved/default
   /// address does not answer.

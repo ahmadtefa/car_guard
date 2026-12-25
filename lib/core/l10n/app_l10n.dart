@@ -574,6 +574,9 @@ class AppL10n {
       ? 'الجهاز سيعيد تشغيل الشبكة بعد الحفظ.'
       : 'The module will restart its network after saving.';
   String get ssidLabel => isAr ? 'اسم الشبكة (SSID)' : 'Network name (SSID)';
+  String get ssidFactoryHint => isAr
+      ? 'اسم شبكة الجهاز من المصنع: CarGaurd (بالهجاء اللي في الفيرموير). التطبيق بيقبل الهجاءين.'
+      : 'Factory module network name: CarGaurd (the firmware spelling). Either spelling works.';
   String get passwordLabel => isAr ? 'كلمة السر' : 'Password';
   String get saveWifi => isAr ? 'حفظ الواي فاي' : 'Save Wi-Fi';
   String wifiSent(String ssid) => isAr

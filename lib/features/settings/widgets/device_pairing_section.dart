@@ -25,7 +25,8 @@ class DevicePairingSection extends ConsumerStatefulWidget {
 
 class _DevicePairingSectionState
     extends ConsumerState<DevicePairingSection> {
-  final _ssidController = TextEditingController(text: 'CarGuard');
+  final _ssidController =
+      TextEditingController(text: Esp8266Repository.defaultApSsid);
   final _passController = TextEditingController();
 
   bool _pairing = false;
@@ -52,8 +53,10 @@ class _DevicePairingSectionState
         (await storage.read(Esp8266Repository.pairingEnabledKey)) == 'true';
     final autoJoin =
         (await storage.read(Esp8266Repository.autoJoinEnabledKey)) == 'true';
-    final ssid =
-        await storage.read(Esp8266Repository.pairingSsidKey) ?? 'CarGuard';
+    final ssid = Esp8266Repository.normalizeApSsid(
+      await storage.read(Esp8266Repository.pairingSsidKey) ??
+          Esp8266Repository.defaultApSsid,
+    );
     final pass = await storage.read(Esp8266Repository.pairingPassKey) ?? '';
 
     if (!mounted) return;
@@ -109,7 +112,7 @@ class _DevicePairingSectionState
       }
     }
 
-    final ssid = _ssidController.text.trim();
+    final ssid = Esp8266Repository.normalizeApSsid(_ssidController.text);
     final password = _passController.text;
 
     if (ssid.isEmpty) return;
@@ -168,7 +171,7 @@ class _DevicePairingSectionState
     final l = ref.read(l10nProvider);
     final storage = ref.read(storageServiceProvider);
 
-    final ssid = _ssidController.text.trim();
+    final ssid = Esp8266Repository.normalizeApSsid(_ssidController.text);
     final password = _passController.text;
 
     if (ssid.isEmpty) return;
@@ -250,7 +253,14 @@ class _DevicePairingSectionState
           AppTextField(
             controller: _ssidController,
             labelText: l.ssidLabel,
-            hintText: 'CarGuard',
+            hintText: Esp8266Repository.defaultApSsid,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              l.ssidFactoryHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
           AppTextField(
             controller: _passController,
