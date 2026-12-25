@@ -153,4 +153,45 @@ void main() {
     expect(find.text('رجوع'), findsOneWidget);
     expect(find.text('الموقع (GPS)'), findsOneWidget);
   });
+
+  testWidgets('fits a small phone in RTL without overflowing', (tester) async {
+    tester.view.physicalSize = const Size(320 * 2, 640 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    final overflowErrors = <FlutterErrorDetails>[];
+    final previousOnError = FlutterError.onError;
+    FlutterError.onError = (details) {
+      if (details.exceptionAsString().contains('overflowed')) {
+        overflowErrors.add(details);
+      }
+    };
+
+    try {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            permissionSetupServiceProvider.overrideWithValue(
+              FakePermissionSetupService(),
+            ),
+            storageServiceProvider.overrideWithValue(FakeStorageService()),
+            settingsProvider.overrideWith(_ArabicSettingsNotifier.new),
+          ],
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: const MaterialApp(
+              home: PermissionsSetupPage(firstRun: true),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+    } finally {
+      FlutterError.onError = previousOnError;
+    }
+
+    expect(overflowErrors, isEmpty);
+    expect(find.text('الموقع (GPS)'), findsOneWidget);
+  });
 }
